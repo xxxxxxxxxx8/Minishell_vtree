@@ -1,244 +1,49 @@
 # Minishell
 
-A simple shell implementation in C that mimics the behavior of bash, created as part of the 42 School curriculum.
+A small Unix shell in C, written by two people. It reads a line, works out what you meant and starts the programs, the way bash does.
 
-![Minishell Screenshot](screenshot.png)
+![A session in Minishell. It counts lines in a log through two pipes, fills in a variable, reads a heredoc and reports a command it can't find.](docs/session.png)
 
-## Table of Contents
+## What it can do
 
-- [Overview](#overview)
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Built-in Commands](#built-in-commands)
-- [Error Handling](#error-handling)
-- [Project Structure](#project-structure)
-- [Testing](#testing)
-- [Authors](#authors)
-- [License](#license)
+- Run programs from your `PATH`, or by their address
+- Connect programs with `|`, and files with `<`, `>`, `>>` and `<<`
+- Tell `'single'` quotes from `"double"` ones, and fill in `$VARIABLES` and `$?`
+- Run its own `echo`, `cd`, `pwd`, `export`, `unset`, `env` and `exit`
+- Remember what you typed. Use the up arrow to get it back.
+- React to the keyboard: Ctrl-C gives you a fresh prompt, Ctrl-D leaves and Ctrl-\ does nothing
 
-## Overview
+It does not know `&&`, `||`, `*` or `~`.
 
-Minishell is a simplified version of a Unix shell that provides basic command-line functionality. This project demonstrates understanding of process management, file descriptors, signal handling, and parsing in C.
+## Build it
 
-## Screenshots
+You need a C compiler, `make` and the readline library. On Debian, Ubuntu or Kali:
 
-
-*Example of minishell running basic commands*
-
-## Features
-
-### Mandatory Features
-
-- **Prompt Display**: Shows a prompt when waiting for new commands
-- **Command History**: Working history of executed commands
-- **Executable Search**: Finds and launches executables based on PATH variable or relative/absolute paths
-- **Global Variables**: Minimal use of global variables (only for signal handling)
-- **Quote Handling**: 
-  - Single quotes (`'`) prevent interpretation of meta-characters
-  - Double quotes (`"`) prevent interpretation except for `$`
-- **Redirections**:
-  - `<` redirects input
-  - `>` redirects output
-  - `<<` heredoc (reads input until delimiter)
-  - `>>` redirects output in append mode
-- **Pipes**: `|` character pipes output of each command to input of next command
-- **Environment Variables**: `$` followed by variable name expands to variable value
-- **Exit Status**: `$?` expands to exit status of most recently executed foreground pipeline
-- **Signal Handling**:
-  - `ctrl-C` displays new prompt on new line
-  - `ctrl-D` exits the shell
-  - `ctrl-\` does nothing
-
-### Built-in Commands
-
-- `echo` with option `-n`
-- `cd` with only relative or absolute path
-- `pwd` with no options
-- `export` with no options
-- `unset` with no options
-- `env` with no options or arguments
-- `exit` with no options
-
-## Requirements
-
-- **Language**: C
-- **Compiler**: gcc with flags `-Wall -Wextra -Werror`
-- **External Libraries**: 
-  - readline (for command-line editing and history)
-  - Standard C library functions
-- **System**: Unix-like operating system (Linux, macOS)
-
-## Installation
-
-1. Clone the repository:
-```bash
-git clone <repository-url>
-cd minishell
-```
-
-2. Compile the project:
-```bash
+```sh
+sudo apt install build-essential libreadline-dev
+git clone https://github.com/xxxxxxxxxx8/Minishell_vtree.git
+cd Minishell_vtree
 make
-```
-
-3. Run the executable:
-```bash
 ./minishell
 ```
 
-## Usage
+## How a line becomes a program
 
-### Basic Commands
-```bash
-$ ls -la
-$ echo "Hello World"
-$ pwd
-$ cd /path/to/directory
-```
+| Step | Folder | What happens |
+| --- | --- | --- |
+| 1 | `src/lexer` | The line is cut into words and symbols |
+| 2 | `src/parser` | Mistakes such as an open quote or a lonely pipe are caught here, and the rest becomes a tree |
+| 3 | `src/heredoc` | Text for `<<` is read before anything runs |
+| 4 | `src/expand` | Variables get their values and the quotes come off |
+| 5 | `src/executor` | The tree is walked, pipes are connected and programs start |
 
-### Redirections
-```bash
-$ echo "Hello" > file.txt
-$ cat < file.txt
-$ echo "World" >> file.txt
-$ cat << EOF
-heredoc content
-EOF
-```
+Every piece of memory goes through `src/utils/ft_malloc.c`. It keeps a list, so one call at the end gives everything back.
 
-### Pipes
-```bash
-$ ls -la | grep "txt"
-$ cat file.txt | wc -l
-```
+## Made by
 
-### Environment Variables
-```bash
-$ echo $HOME
-$ echo $USER
-$ export MY_VAR="value"
-$ echo $MY_VAR
-```
+[xxxxxxxxxx8](https://github.com/xxxxxxxxxx8) and [yasserbarhdadi](https://github.com/yasserbarhdadi)
 
-### Exit Status
-```bash
-$ ls non_existent_file
-$ echo $?
-```
+## Good reading
 
-## Built-in Commands
-
-### `echo`
-Displays a line of text.
-```bash
-$ echo "Hello World"
-$ echo -n "No newline"
-```
-
-### `cd`
-Changes the current directory.
-```bash
-$ cd /path/to/directory
-$ cd ..
-$ cd ~
-```
-
-### `pwd`
-Prints the current working directory.
-```bash
-$ pwd
-```
-
-### `export`
-Sets environment variables.
-```bash
-$ export VAR="value"
-```
-
-### `unset`
-Removes environment variables.
-```bash
-$ unset VAR
-```
-
-### `env`
-Displays environment variables.
-```bash
-$ env
-```
-
-### `exit`
-Exits the shell.
-```bash
-$ exit
-$ exit 42
-```
-
-## Error Handling
-
-The shell handles various error conditions gracefully:
-
-- **Command not found**: Displays appropriate error message
-- **Permission denied**: Shows permission error for non-executable files
-- **Invalid redirections**: Handles file access errors
-- **Syntax errors**: Reports parsing errors for invalid command syntax
-- **Memory allocation**: Proper cleanup on memory allocation failures
-
-## Project Structure
-
-```
-minishell/
-├── src/
-│   ├── main.c
-│   ├── parser/
-│   ├── executor/
-│   ├── builtins/
-│   ├── signals/
-│   └── utils/
-├── includes/
-│   └── minishell.h
-├── libft/
-├── Makefile
-├── screenshot.png
-└── README.md
-```
-
-## Testing
-
-### Basic Functionality
-- Test all built-in commands
-- Verify pipe functionality with multiple commands
-- Test all redirection types
-- Check quote handling (single and double)
-- Verify environment variable expansion
-
-### Edge Cases
-- Empty commands
-- Multiple consecutive spaces/tabs
-- Unclosed quotes
-- Invalid redirections
-- Signal handling during command execution
-
-### Memory Management
-- Run with valgrind to check for memory leaks
-- Test extensive command sequences
-- Verify proper cleanup on exit
-
-## Demo
-
-The screenshot above shows minishell in action, demonstrating various features including command execution, built-in commands, and proper prompt display.
-
-## Authors
-
-- [xxxxxxxxxx8](https://github.com/xxxxxxxxxx8)
-- [yasserbarhdadi](https://github.com/yasserbarhdadi)
-
-## License
-
-This project is part of the 42 School curriculum and is subject to the school's academic policies.
-
----
-
-**Note**: This implementation focuses on the mandatory requirements of the minishell project. Advanced features like logical operators (`&&`, `||`), wildcards, or advanced job control are not included in this version.
+- [Write a shell in C](https://brennan.io/2015/01/16/write-a-shell-in-c/) by Stephen Brennan, a gentle first version
+- [The shell command language](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html), the official rules
