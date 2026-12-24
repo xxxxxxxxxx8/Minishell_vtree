@@ -232,7 +232,7 @@ The screenshot above shows minishell in action, demonstrating various features i
 
 ## Authors
 
-- [0xC1ph3rX](https://github.com/xxxxxxxxxx8)
+- [xxxxxxxxxx8](https://github.com/xxxxxxxxxx8)
 - [yasserbarhdadi](https://github.com/yasserbarhdadi)
 
 ## License
