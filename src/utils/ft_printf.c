@@ -20,8 +20,10 @@ static char	*append_character(char *string, char c)
 
 	if (!string)
 	{
-		string = ft_strdup(&c);
-		return (string);
+		str = ft_malloc(2, 1337);
+		str[0] = c;
+		str[1] = '\0';
+		return (str);
 	}
 	len = ft_strlen(string);
 	str = ft_malloc(len + 2, 1337);
